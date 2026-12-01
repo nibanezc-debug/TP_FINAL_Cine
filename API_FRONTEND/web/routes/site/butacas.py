@@ -1,5 +1,6 @@
 from flask import Blueprint, redirect, render_template, request, session, url_for
 from api_client import llamar_api
+from anti_admin import verificar_admin
 
 butacas_bp = Blueprint("butacas", __name__)
 
@@ -12,7 +13,7 @@ TEMPLATES_POR_CAPACIDAD = {
 
 @butacas_bp.route("/cartelera/funcion/<int:id>/butacas", methods=["GET"])
 def vista_butacas(id):
-    # llamar_api devuelve la tupla (datos, resp); si hay error en el backend hace abort() solo
+    verificar_admin()
     butacas, _ = llamar_api("GET", f"/funciones/{id}/butacas")
     funcion, _ = llamar_api("GET", f"/funciones/{id}")
 
@@ -31,6 +32,7 @@ def vista_butacas(id):
 
 @butacas_bp.route("/funcion/<int:id_funcion>/butacas", methods=["POST"])
 def seleccionar_butacas(id_funcion):
+    verificar_admin()
     ids_crudo = request.form.get("butacas_ids", "")
     etiquetas = request.form.get("butacas_labels", "")
 

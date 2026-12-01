@@ -2,6 +2,7 @@ from datetime import datetime
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from werkzeug.exceptions import HTTPException
 from api_client import llamar_api
+from anti_admin import verificar_admin
 
 funcion_bp = Blueprint("funcion", __name__)
 
@@ -40,6 +41,7 @@ def consultar_cartelera(filtros):
 
 @funcion_bp.route("/cartelera/peliculas/<int:id_pelicula>", methods=["GET", "POST"])
 def get_funciones(id_pelicula):
+    verificar_admin()
     filtros = leer_filtros() 
     
     if request.method == "POST":

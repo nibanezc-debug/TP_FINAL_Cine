@@ -6,9 +6,12 @@
   <div class="hero-copy">
     <span class="eyebrow">ERROR {{ codigo }}</span>
     <h1>{{ mensaje }}</h1>
-    <p class="muted">Hacé clic en Home para volver.</p>
+    <p class="muted">Hacé clic en el boton para volver.</p>
   </div>
-
+{% if session.get('rol') != 'administrador' %}
 <a class="button" href="{{ url_for('vistas.cartelera') }}">Home</a>
+{% else %}
+<a class="button" href="{{ url_for('vistas.gestion') }}">Volver al panel de administración</a>
+{% endif %}
 </section>
 {% endblock %}

@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, sessio
 from api_client import llamar_api
 from werkzeug.exceptions import HTTPException
 from web.routes.site.funcion import leer_filtros, consultar_cartelera
+from anti_admin import verificar_admin
 
 vistas_bp = Blueprint("vistas", __name__)
 
@@ -9,6 +10,7 @@ vistas_bp = Blueprint("vistas", __name__)
 # Cartelera pública
 @vistas_bp.route("/cartelera")
 def cartelera():
+    verificar_admin()
     filtros = leer_filtros()
     peliculas = consultar_cartelera(filtros)
     locales, _ = llamar_api("GET", "/locales", con_sesion=False)
