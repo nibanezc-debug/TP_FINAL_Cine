@@ -11,13 +11,17 @@
   <div class="app-shell">
     <!-- Barra de navegación -->
     <header class="topbar">
+      {% if session.get('rol') != 'administrador' %}
       <a class="brand" href="{{ url_for('vistas.cartelera') }}" aria-label="Cine Paradiso, ir a cartelera">
         <span class="brand-mark">CP</span><span>CINE <b>PARADISO</b></span>
       </a>
+      {% endif %}
 
       <!-- Enlaces principales -->
+       {% if session.get('rol') != 'administrador' %}
       <nav class="main-nav" aria-label="Navegación principal">
         <a class="nav-link {% if active_page == 'cartelera' %}active{% endif %}" href="{{ url_for('vistas.cartelera') }}">Cartelera</a>
+        {% endif %}
 
         {% if session.get('carrito') or active_page == 'checkout' %}
           <a class="nav-link {% if active_page == 'checkout' %}active{% endif %}" href="{{ url_for('checkout.vista_checkout') }}">Checkout</a>
