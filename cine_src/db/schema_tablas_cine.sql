@@ -1,6 +1,9 @@
 CREATE DATABASE IF NOT EXISTS cine_paradiso;
 USE cine_paradiso;
 
+SET time_zone = '-03:00';
+SELECT NOW(), UTC_TIMESTAMP();
+
 CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,

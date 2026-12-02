@@ -108,7 +108,7 @@ INSERT INTO servicios (id, nombre, precio, activo) VALUES
   (5, 'Nachos con cheddar',  5800, 1);
 
 -- ---------------------------------------------------------------------------
--- 6. FUNCIONES (22 funciones variadas, fechas relativas a hoy)
+-- 6. FUNCIONES (19 funciones variadas; Sala 4 IMAX libre de funciones)
 -- ---------------------------------------------------------------------------
 INSERT INTO funciones (id, id_sala, id_pelicula, fecha_hora, precio) VALUES
   -- Función ya pasada (ayer 20:00, Sala 1 - 120 butacas): ideal para entradas 'usada'
@@ -149,13 +149,7 @@ INSERT INTO funciones (id, id_sala, id_pelicula, fecha_hora, precio) VALUES
   (18, 3, (SELECT id_pelicula FROM peliculas WHERE titulo = 'Spirited Away'),
       CURDATE() + INTERVAL 2 DAY + INTERVAL 18 HOUR + INTERVAL 30 MINUTE, 7400),
 
-  -- Funciones en Sala 4 (250)
-  (8, 4, (SELECT id_pelicula FROM peliculas WHERE titulo = 'Parasite'),
-      CURDATE() + INTERVAL 1 DAY + INTERVAL 21 HOUR + INTERVAL 15 MINUTE, 7200),
-  (19, 4, (SELECT id_pelicula FROM peliculas WHERE titulo = 'Interstellar'),
-      CURDATE() + INTERVAL 18 HOUR, 7500),
-  (20, 4, (SELECT id_pelicula FROM peliculas WHERE titulo = 'The Godfather'),
-      CURDATE() + INTERVAL 2 DAY + INTERVAL 20 HOUR, 6800),
+  -- Sala 4 (250 - IMAX): SIN FUNCIONES ASIGNADAS
 
   -- Funciones en Sala 5 (450)
   (9, 5, (SELECT id_pelicula FROM peliculas WHERE titulo = 'The Godfather'),
@@ -177,12 +171,10 @@ INSERT INTO reservas (id, id_usuario, fecha_reserva, estado) VALUES
   (2,  2, NOW() - INTERVAL 6 HOUR,                    'pagada'),    -- Función 2: activas + canceladas
   (3,  3, NOW() - INTERVAL 5 HOUR,                    'pagada'),    -- Función 5: activas + canceladas
   (4,  4, NOW() - INTERVAL 4 HOUR,                    'pendiente'), -- Función 4: reserva pendiente
-  (5,  5, NOW() - INTERVAL 5 HOUR,                    'cancelada'), -- Función 8: cancelada
   (6,  3, NOW() - INTERVAL 3 HOUR,                    'pagada'),    -- Función 9: activas + canceladas
   (7,  2, NOW() - INTERVAL 6 HOUR,                    'pagada'),    -- Función 11 (Sala 1, 120): 60 activas (50%) + canceladas
   (8,  3, NOW() - INTERVAL 5 HOUR,                    'pagada'),    -- Función 14 (Sala 2, 250): 125 activas (50%) + canceladas
   (9,  4, NOW() - INTERVAL 4 HOUR,                    'pagada'),    -- Función 17 (Sala 3, 120): 60 activas (50%) + canceladas
-  (10, 5, NOW() - INTERVAL 3 HOUR,                    'pagada'),    -- Función 19 (Sala 4, 250): 125 activas (50%) + canceladas
   (11, 2, NOW() - INTERVAL 2 HOUR,                    'pagada'),    -- Función 21 (Sala 5, 450): 225 activas (50%) + canceladas
   (12, 3, NOW() - INTERVAL 90 MINUTE,                 'pagada'),    -- Función 22 (Sala 6, 120): 60 activas (50%) + canceladas
   (13, 4, NOW() - INTERVAL 45 MINUTE,                 'pagada');    -- Función 12 (Sala 1, 120): 60 activas (50%) + canceladas
@@ -250,16 +242,6 @@ SELECT
   5500, 'activa', NULL, NULL
 FROM butacas b
 WHERE b.id_sala = 2 AND b.fila = 'D' AND b.columna IN (8, 9);
-
--- Reserva 5 -> Función 8 (Sala 4, 250): 3 canceladas
-INSERT INTO entradas
-  (id_reserva, id_funcion, id_butaca, codigo_qr, precio, estado, fecha_hora_uso, fecha_hora_cancelacion)
-SELECT
-  5, 8, b.id,
-  CONCAT('QR-F8-S4-', b.fila, b.columna, '-CANC'),
-  7200, 'cancelada', NULL, NOW() - INTERVAL 3 HOUR
-FROM butacas b
-WHERE b.id_sala = 4 AND b.fila = 'E' AND b.columna IN (14, 15, 16);
 
 -- Reserva 6 -> Función 9 (Sala 5, 450): 4 activas y 2 canceladas
 INSERT INTO entradas
@@ -340,26 +322,6 @@ SELECT
 FROM butacas b
 WHERE b.id_sala = 3 AND b.fila = 'F' AND b.columna IN (1, 2, 3);
 
--- Reserva 10 -> Función 19 (Sala 4, 250): 125 activas (50%) + 4 canceladas
-INSERT INTO entradas
-  (id_reserva, id_funcion, id_butaca, codigo_qr, precio, estado, fecha_hora_uso, fecha_hora_cancelacion)
-SELECT
-  10, 19, b.id,
-  CONCAT('QR-F19-S4-', b.fila, b.columna, '-ACT'),
-  7500, 'activa', NULL, NULL
-FROM butacas b
-WHERE b.id_sala = 4 AND b.fila IN ('A', 'B', 'C', 'D', 'E')
-ORDER BY b.fila, b.columna;
-
-INSERT INTO entradas
-  (id_reserva, id_funcion, id_butaca, codigo_qr, precio, estado, fecha_hora_uso, fecha_hora_cancelacion)
-SELECT
-  10, 19, b.id,
-  CONCAT('QR-F19-S4-', b.fila, b.columna, '-CANC'),
-  7500, 'cancelada', NULL, NOW() - INTERVAL 50 MINUTE
-FROM butacas b
-WHERE b.id_sala = 4 AND b.fila = 'F' AND b.columna IN (6, 7, 8, 9);
-
 -- Reserva 11 -> Función 21 (Sala 5, 450): 225 activas (50%) + 6 canceladas
 INSERT INTO entradas
   (id_reserva, id_funcion, id_butaca, codigo_qr, precio, estado, fecha_hora_uso, fecha_hora_cancelacion)
@@ -438,8 +400,6 @@ INSERT INTO consumos (id_reserva, id_servicio, cantidad, precio_unitario, subtot
   (7,  3, 20,  4900,  98000),
   (8,  2, 30, 18500, 555000),
   (9,  4, 25,  3500,  87500),
-  (10, 1, 35, 12900, 451500),
-  (10, 5, 20,  5800, 116000),
   (11, 2, 50, 18500, 925000),
   (11, 3, 60,  4900, 294000),
   (12, 1, 18, 12900, 232200),

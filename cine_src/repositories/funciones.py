@@ -54,7 +54,7 @@ def listar_funciones(
         params.append(fecha)
 
     if en_cartelera:
-        query += " AND f.fecha_hora > NOW()"
+        query += " AND f.fecha_hora >= NOW()"
         query += " AND p.activa = TRUE"
         query += """
             AND (

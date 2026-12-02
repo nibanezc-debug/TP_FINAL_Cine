@@ -4,10 +4,19 @@ import mysql.connector
 
 @contextmanager
 def obtener_conexion():
-    conexion = mysql.connector.connect(host=os.getenv('DB_HOST', '127.0.0.1'), port=int(os.getenv('DB_PORT', '3306')), user=os.getenv('DB_USER', 'root'), password=os.getenv('DB_PASSWORD', ''), database=os.getenv('DB_NAME', 'cine_paradiso'))
+    conexion = mysql.connector.connect(
+        host=os.getenv('DB_HOST', '127.0.0.1'),
+        port=int(os.getenv('DB_PORT', '3306')),
+        user=os.getenv('DB_USER', 'root'),
+        password=os.getenv('DB_PASSWORD', ''),
+        database=os.getenv('DB_NAME', 'cine_paradiso'),
+    )
+    cursor = conexion.cursor()
     try:
+        cursor.execute("SET time_zone = '-03:00'")
         yield conexion
     finally:
+        cursor.close()
         conexion.close()
 
 def consultar_todos(sql: str, parametros: tuple=()) -> list:

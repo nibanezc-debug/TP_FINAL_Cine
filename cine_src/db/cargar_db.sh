@@ -4,7 +4,7 @@ set -e
 
 DB_PASSWORD="${DB_PASSWORD:-lanzillotta}"
 DB_USER="${DB_USER:-root}"
-CONTAINER_NAME="${CONTAINER_NAME:-docker-db-1}"
+CONTAINER_NAME="${CONTAINER_NAME:-cine_app-db-1}"
 
 cd "$(dirname "$0")" || exit 1
 
